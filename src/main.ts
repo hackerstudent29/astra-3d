@@ -1,8 +1,8 @@
 import { Vector3, Ray, DoubleSide, MathUtils } from "three";
 import { createScene } from "./render";
 import plan from "./plan.json";
-import ground from "../design/ground.png";
-import upper from "../design/upper.png";
+import ground from "../design/v2-ground.png";
+import upper from "../design/v2-upper.png";
 
 const canvas = document.querySelector("canvas")!;
 const loading = document.querySelector("section")!;
@@ -174,7 +174,7 @@ async function start() {
       camera.position.copy(focus).addScaledVector(direction, clearance);
       camera.lookAt(focus);
     }
-    draw();
+    draw(walker.positions);
     requestAnimationFrame(frame);
   }
   mode(true);

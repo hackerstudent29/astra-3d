@@ -84,9 +84,10 @@ for (const floor of [0, 1]) {
   for (const side of [-1, 1]) {
     const x = side * 10.92;
     wall(x, 0, x, 6.5, "stone");
-    wall(x, 6.5, x, 12, "glass");
+    const end = floor ? (side < 0 ? 9 : 14.5) : 12;
+    wall(x, 6.5, x, end, "glass");
     for (let i = 0; i <= 4; i++)
-      box("frame", x, y + 1.35, 6.5 + i * 1.375, 0.13, 2.7, 0.065);
+      box("frame", x, y + 1.35, 6.5 + (i * (end - 6.5)) / 4, 0.13, 2.7, 0.065);
     const north = side * 7;
     box("stone", north, y + 0.8, 0, 8, 1.6, 0.24);
     box("stone", north, y + 2.55, 0, 8, 0.3, 0.24);
@@ -102,62 +103,98 @@ for (const floor of [0, 1]) {
   }
   if (floor) box("glass", 0, y + 1.35, 0, 2, 2.7, 0.08);
   else box("frame", 0, 2.4, 0, 2, 0.6, 0.1);
-  // Fixed panes alternate with open slider bays.
-  for (const [a, b] of [
-    [-11, -3],
-    [-3, 5],
-    [5, 11],
-  ]) {
-    const n = b - a === 8 ? 6 : 4;
-    const width = (b - a) / n;
-    for (let i = 0; i < n; i++) {
-      const x = a + i * width;
-      box("frame", x, y + 1.35, 12, 0.065, 2.7, 0.13);
-      if (i !== n / 2)
-        box("glass", x + width / 2, y + 1.35, 12, width, 2.7, 0.045);
-      else box("frame", x + width / 2, y + 2.65, 12, width, 0.1, 0.1);
-    }
-    for (const x of [a + 0.5, b - 0.5]) {
-      for (let j = 0; j < 6; j++)
-        box(
-          "wood",
-          x + j * 0.13 - 0.325,
-          y + 1.35,
-          12.12,
-          0.07,
-          2.7,
-          0.17,
-          false,
-        );
-    }
-  }
-  const top = y + 3.24;
-  // Leave the entire six-by-five metre foyer void clear below the roof.
-  const panels = floor
-    ? [[0, 6.375, 23.2, 13.95]]
-    : [
-        [0, 9.175, 23.2, 8.35],
-        [-7.3, 2.2, 8.6, 5.6],
-        [7.3, 2.2, 8.6, 5.6],
-        [0, -0.3, 6, 0.6],
-      ];
-  for (const [x, z, w, d] of panels) {
-    slab("stone", x, z, w, d, top, 0.5);
-    box("wood", x, top - 0.52, z, w - 0.02, 0.04, d - 0.02, false);
-  }
 }
+// Slab edges use world coordinates so soffits and collision faces share the same cutouts.
+function panel(x0: number, x1: number, z0: number, z1: number, top = 3.24) {
+  const x = (x0 + x1) / 2,
+    z = (z0 + z1) / 2,
+    w = x1 - x0,
+    d = z1 - z0;
+  slab("stone", x, z, w, d, top, 0.5);
+  box("wood", x, top - 0.52, z, w - 0.01, 0.04, d - 0.01, false);
+}
+panel(-11.6, -3, -0.6, 14.5);
+panel(3, 11.6, -0.6, 5.7);
+panel(-3, 3, -0.6, 0);
+panel(-3, 5, 5.7, 8.7);
+panel(-3, -1, 8.7, 12);
+panel(5, 11.6, 5.7, 14.5);
+// Split the roof around the stair skylight.
+panel(-11.6, 11.6, -0.6, 1.2, 6.48);
+panel(-11.6, -1.3, 1.2, 4.2, 6.48);
+panel(2.3, 11.6, 1.2, 4.2, 6.48);
+panel(-11.6, 11.6, 4.2, 14.5, 6.48);
+box("glass", 0.5, 6.42, 2.7, 3.6, 0.07, 3);
+for (const x of [-1.3, -0.1, 1.1, 2.3])
+  box("frame", x, 6.4, 2.7, 0.055, 0.16, 3);
+for (const z of [1.2, 4.2]) box("frame", 0.5, 6.4, z, 3.6, 0.16, 0.055);
+
 function guard(x: number, z: number, w: number, d: number) {
   box("glass", x, 3.79, z, w, 1.1, d);
   box("frame", x, 4.34, z, w, 0.04, d, false);
 }
-guard(0, 13.31, 22, 0.05);
-for (const x of [-11, 11]) guard(x, 12.65, 0.05, 1.3);
-box("wood", -3, 4.59, 12.66, 0.11, 2.7, 1.32);
-guard(0, 5, 6, 0.05);
-guard(3, 4.6, 0.05, 0.8);
-for (let x = -11; x <= 11; x += 1.375)
-  box("frame", x, 3.79, 13.31, 0.034, 1.1, 0.04, false);
+slab("glass", 0, 5, 6, 1.4, 3.24, 0.1);
+for (const z of [4.34, 5.66]) box("frame", 0, 3.12, z, 6, 0.14, 0.07);
+for (let x = -3; x <= 3; x++) box("frame", x, 3.15, 5, 0.035, 0.06, 1.4);
+guard(0, 4.33, 6, 0.05);
+guard(3, 4.26, 0.05, 0.14);
+guard(2, 8.69, 6, 0.05);
+guard(-1.02, 10.35, 0.05, 3.3);
 
+guard(-7, 14.45, 8, 0.05);
+guard(-10.96, 11.73, 0.05, 5.46);
+box("wood", -3, 4.59, 13.25, 0.12, 2.7, 2.5);
+box("wood", -10.3, 4.59, 9, 1.4, 2.7, 0.12);
+box("plaster", -3, 5.64, 5.75, 0.1, 0.6, 1);
+box("plaster", -1, 3.51, 10.35, 0.1, 0.54, 3.3);
+box("plaster", 5, 3.51, 10.35, 0.1, 0.54, 3.3);
+box("glass", -2, 4.59, 12, 2, 2.7, 0.06);
+box("frame", -1, 4.59, 12, 0.08, 2.7, 0.08);
+
+box("glass", 5, 1.35, 12.6, 0.06, 2.7, 1.2);
+box("wood", 5, 4.32, 12.6, 0.12, 3.24, 1.2);
+
+box("wood", 5, 4.59, 13.85, 0.12, 2.7, 1.3);
+
+function panes(
+  left: number,
+  right: number,
+  z: number,
+  y: number,
+  h: number,
+  count: number,
+  gap = -1,
+) {
+  const width = (right - left) / count;
+  for (let i = 0; i < count; i++) {
+    const x = left + width * i;
+    if (i !== gap) box("glass", x + width / 2, y + h / 2, z, width, h, 0.045);
+    box("frame", x, y + h / 2, z, 0.056, h, 0.1);
+  }
+  box("frame", right, y + h / 2, z, 0.056, h, 0.1);
+}
+panes(-11, -1, 12, 0, 2.7, 7, 3);
+panes(5, 11, 12, 0, 2.7, 4, 2);
+panes(-1, 5, 13.2, 2.7, 3.24, 4);
+box("glass", -1, 4.32, 12.6, 0.06, 3.24, 1.2);
+box("frame", 2, 2.71, 13.2, 6, 0.08, 0.15);
+box("frame", -1, 2.71, 12.6, 0.15, 0.08, 1.2);
+panes(5, 11, 14.44, 3.24, 2.7, 4);
+for (const x of [5.44, 10.56]) box("wood", x, 4.59, 14.33, 0.88, 2.7, 0.16);
+// Vertical cedar blades shade the private balcony and reading alcove.
+for (const x of [-10.7, -3.94, 5.14, 10.12]) {
+  for (let i = 0; i < 6; i++)
+    box("wood", x + i * 0.14, 4.59, 14.55, 0.08, 2.7, 0.22);
+}
+for (let i = 0; i < 12; i++)
+  box("wood", 6 + i * 0.24, 2.97, -0.29, 0.095, 5.94, 0.34);
+box("stone", -4, 2.97, -0.33, 2, 5.94, 0.44);
+for (let i = 0; i < 10; i++)
+  box("paving", -4, 0.3 + i * 0.59, -0.56, 2, 0.57, 0.05, false);
+box("pool", 3.4, 0.07, -1.075, 3.8, 0.14, 1.55);
+box("water", 3.4, 0.141, -1.075, 3.66, 0.02, 1.41, false);
+for (const z of [-1.85, -0.3]) box("stone", 3.4, 0.12, z, 3.9, 0.24, 0.1);
+for (const x of [1.5, 5.3]) box("stone", x, 0.12, -1.075, 0.1, 0.24, 1.55);
 const rise = 3.24,
   run = 4.76,
   slope = Math.atan2(rise, run);

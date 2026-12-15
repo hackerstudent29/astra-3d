@@ -1,3 +1,4 @@
+import { sliders } from "./sliders";
 import * as T from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -75,6 +76,32 @@ export function createScene(canvas: HTMLCanvasElement) {
     });
     scene.add(mesh);
   }
+  const trim = new T.MeshStandardMaterial({ color: finishes.frame });
+  const leaves = sliders.map(({ size, timber }) => {
+    const group = new T.Group();
+    const pane = new T.Mesh(
+      cube,
+      new T.MeshStandardMaterial({
+        color: timber ? finishes.wood : finishes.glass,
+        transparent: !timber,
+        opacity: timber ? 1 : 0.32,
+        roughness: 0.16,
+      }),
+    );
+    pane.scale.copy(size);
+    group.add(pane);
+    if (!timber) {
+      const axis = size.x > size.z ? "x" : "z";
+      for (const side of [-1, 1]) {
+        const edge = new T.Mesh(cube, trim);
+        edge.scale.set(0.044, size.y, 0.044);
+        edge.position[axis] = (side * (size[axis] - 0.044)) / 2;
+        group.add(edge);
+      }
+    }
+    scene.add(group);
+    return group;
+  });
   const bvh = new MeshBVH(mergeGeometries(collision));
   function resize() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
@@ -87,7 +114,8 @@ export function createScene(canvas: HTMLCanvasElement) {
   return {
     camera,
     bvh,
-    draw() {
+    draw(positions: T.Vector3[]) {
+      leaves.forEach((leaf, i) => leaf.position.copy(positions[i]));
       sky.position.copy(camera.position);
       renderer.render(scene, camera);
     },
