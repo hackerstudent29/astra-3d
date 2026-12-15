@@ -1,3 +1,4 @@
+import { rooms } from "./layout";
 import { Vector3, Ray, DoubleSide, MathUtils } from "three";
 import { createScene } from "./render";
 import plan from "./plan.json";
@@ -13,7 +14,23 @@ const orbit = document.querySelector<HTMLButtonElement>("#orbit")!;
 const walk = document.querySelector<HTMLButtonElement>("#walk")!;
 const pad = document.querySelector<HTMLDivElement>("#pad")!;
 const help = document.querySelector("#help")!;
-const views = Object.entries(plan.views);
+const destinations: Record<string, number[]> = { ...plan.views };
+for (const [
+  name,
+  {
+    camera: [x, y, z, tx, ty, tz],
+  },
+] of Object.entries(rooms)) {
+  destinations[name] = [
+    x,
+    y > 3 ? 3.24 : 0,
+    z,
+    tx,
+    tz,
+    Math.atan2(ty - y, Math.hypot(tx - x, tz - z)),
+  ];
+}
+const views = Object.entries(destinations);
 
 function fallback() {
   loading.innerHTML =
@@ -59,10 +76,10 @@ async function start() {
     keys.clear();
     resetStick();
     if (walking) {
-      const [x, y, z, tx, tz] = views[menu.selectedIndex][1];
+      const [x, y, z, tx, tz, tilt] = views[menu.selectedIndex][1];
       walker.jump(x, y, z);
       yaw = Math.atan2(x - tx, z - tz);
-      pitch = -0.055;
+      pitch = tilt ?? -0.055;
     } else {
       yaw = 0.62;
       pitch = 0.36;

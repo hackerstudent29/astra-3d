@@ -1,3 +1,4 @@
+import { rooms } from "../src/layout";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildWalker } from "../src/walk";
@@ -10,10 +11,21 @@ test("room landings, stair ascent and descent, entrance, pool edge and dock", as
     for (let i = 0; i < frames; i++) point = walker.step(dx, dz);
     return point;
   }
-  for (const [room, [x, y, z]] of Object.entries(plan.views)) {
+  const spawns: Record<string, number[]> = { ...plan.views };
+  for (const [
+    room,
+    {
+      camera: [x, y, z],
+    },
+  ] of Object.entries(rooms))
+    spawns[room] = [x, y > 3 ? 3.24 : 0, z];
+  for (const [room, [x, y, z]] of Object.entries(spawns)) {
     walker.jump(x, y, z);
     const p = move(0, 0, 60);
-    assert.ok(Math.abs(p.y - y - 0.84) < 0.05, room + " " + JSON.stringify(p));
+    assert.ok(
+      Math.hypot(p.x - x, p.z - z, p.y - y - 0.84) < 0.05,
+      room + " " + JSON.stringify(p),
+    );
   }
   walker.jump(-2.4, 0, 3.6);
   const upper = move(0.04, 0, 300);
@@ -59,7 +71,7 @@ test("room landings, stair ascent and descent, entrance, pool edge and dock", as
   assert.ok(move(0, 0.04, 80).z > 14, "east alcove");
   walker.jump(6.5, 0, 5.75);
   assert.ok(move(0.04, 0, 90).x < 8, "guest privacy");
-  walker.jump(2, 0, 9);
+  walker.jump(1.55, 0, 9.8);
   assert.ok(walker.positions[0].x < 0);
   move(0, 0.04, 100);
   assert.ok(walker.positions[0].x > 4, "automatic slider opens");
