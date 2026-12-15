@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build --base=./",
     "preview": "vite preview",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "bake": "tsx tools/bake.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.19.3",
@@ -14,7 +15,9 @@
     "three-mesh-bvh": "^0.9.2"
   },
   "devDependencies": {
+    "@types/pngjs": "^6.0.5",
     "@types/three": "^0.180.0",
+    "pngjs": "^7.0.0",
     "tsx": "^4.20.0",
     "typescript": "^5.9.2",
     "vite": "^7.1.7"

@@ -14,6 +14,14 @@
         <h1>Bayside Villa</h1>
       </div>
       <select aria-label="Jump to a location"></select>
+      <div class="lighting">
+        <select id="time" aria-label="Lighting">
+          <option value="noon">Noon</option>
+          <option value="dusk" selected>Dusk</option>
+          <option value="night">Night</option>
+        </select>
+        <span id="sky-status" role="status"></span>
+      </div>
     </header>
     <footer>
       <div class="switch">

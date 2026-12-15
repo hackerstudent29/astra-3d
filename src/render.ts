@@ -1,10 +1,13 @@
+import { lighting, bakedSurface } from "./lighting";
+import { makeAtlas } from "./lightmap";
+import { effects } from "./effects";
 import { sliders } from "./sliders";
 import * as T from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { parts, finishes } from "./shell";
 
-export function createScene(canvas: HTMLCanvasElement) {
+export async function createScene(canvas: HTMLCanvasElement) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -14,40 +17,17 @@ export function createScene(canvas: HTMLCanvasElement) {
   renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(64, 1, 0.035, 650);
-  scene.background = new T.Color(0xd4e3eb);
-  scene.fog = new T.FogExp2(0xd6e2ec, 0.0105);
-  const sky = new T.Mesh(
-    new T.SphereGeometry(490, 48, 32),
-    new T.ShaderMaterial({
-      side: T.BackSide,
-      depthWrite: false,
-      vertexShader: `varying vec3 dir;
-    void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec3 dir;
-    void main(){
-      vec3 n=normalize(dir);
-      float glow=pow(max(0.,dot(n,normalize(vec3(-1.,.15,.4)))),14.);
-      gl_FragColor=vec4(mix(vec3(.93,.91,.88),vec3(.23,.57,.83),pow(max(n.y,0.),.45))+glow*vec3(.25,.1,.025),1.);
-    }`,
-    }),
-  );
-  scene.add(sky, new T.HemisphereLight(0xe0efff, 0xffe8d5, 1.65));
-  const sun = new T.DirectionalLight(0xffe1bc, 3);
-  sun.position.set(-24, 20, 27);
-  sun.target.position.set(0, 0, 10);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, {
-    left: -28,
-    right: 28,
-    bottom: -26,
-    top: 26,
-    near: 0.5,
-    far: 85,
-  });
-  sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.normalBias = 0.012;
-  scene.add(sun, sun.target);
+  const [lampLevel, map] = await Promise.all([
+    lighting(scene, renderer),
+    new T.TextureLoader().loadAsync(
+      import.meta.env.BASE_URL + "light/baked.png",
+    ),
+  ]);
+  map.channel = 1;
+  map.flipY = false;
+  map.generateMipmaps = false;
+  map.minFilter = T.LinearFilter;
+  const { meshes } = makeAtlas();
   const cube = new T.BoxGeometry();
   const collision: T.BufferGeometry[] = [];
   for (const [name, color] of Object.entries(finishes)) {
@@ -56,12 +36,27 @@ export function createScene(canvas: HTMLCanvasElement) {
     const water = name === "water" || name === "bay";
     const material = new T.MeshStandardMaterial({
       color,
-      roughness: glass || water ? 0.15 : 0.78,
+      roughness: glass || water ? 0.09 : 0.78,
+      metalness: water ? 0.35 : 0,
       transparent: glass,
       opacity: glass ? 0.29 : 1,
       depthWrite: !glass,
     });
     const batch = parts.filter((p) => p.finish === name);
+    if (meshes.has(batch[0])) {
+      bakedSurface(material, map, lampLevel);
+      const geometry = mergeGeometries(batch.map((part) => meshes.get(part)!));
+      const shell = new T.Mesh(geometry, material);
+      shell.castShadow = shell.receiveShadow = true;
+      scene.add(shell);
+      for (const part of batch) {
+        if (!part.solid) continue;
+        const shape = meshes.get(part)!;
+        shape.deleteAttribute("uv1");
+        collision.push(shape);
+      }
+      continue;
+    }
     const mesh = new T.InstancedMesh(cube, material, batch.length);
     mesh.castShadow = !glass && !water;
     mesh.receiveShadow = !glass;
@@ -103,11 +98,13 @@ export function createScene(canvas: HTMLCanvasElement) {
     return group;
   });
   const bvh = new MeshBVH(mergeGeometries(collision));
+  const pipeline = effects(renderer, scene, camera, lampLevel);
   function resize() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
     renderer.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
+    pipeline.resize();
   }
   resize();
   addEventListener("resize", resize);
@@ -116,8 +113,7 @@ export function createScene(canvas: HTMLCanvasElement) {
     bvh,
     draw(positions: T.Vector3[]) {
       leaves.forEach((leaf, i) => leaf.position.copy(positions[i]));
-      sky.position.copy(camera.position);
-      renderer.render(scene, camera);
+      pipeline.draw();
     },
   };
 }

@@ -6,7 +6,9 @@ import upper from "../design/v2-upper.png";
 
 const canvas = document.querySelector("canvas")!;
 const loading = document.querySelector("section")!;
-const menu = document.querySelector("select")!;
+const menu = document.querySelector<HTMLSelectElement>(
+  "header select:not(#time)",
+)!;
 const orbit = document.querySelector<HTMLButtonElement>("#orbit")!;
 const walk = document.querySelector<HTMLButtonElement>("#walk")!;
 const pad = document.querySelector<HTMLDivElement>("#pad")!;
@@ -28,7 +30,7 @@ function fallback() {
 }
 async function start() {
   if (!canvas.getContext("webgl2", { antialias: true })) return fallback();
-  const { camera, bvh, draw } = createScene(canvas);
+  const { camera, bvh, draw } = await createScene(canvas);
   loading.querySelector("progress")!.value = 2;
   const { buildWalker } = await import("./walk");
   const walker = await buildWalker();
@@ -129,7 +131,7 @@ async function start() {
   };
   pad.onlostpointercapture = resetStick;
   onkeydown = (e) => {
-    if (e.target !== menu) keys.add(e.code);
+    if (!(e.target instanceof HTMLSelectElement)) keys.add(e.code);
   };
   onkeyup = (e) => keys.delete(e.code);
   onblur = () => {

@@ -11,6 +11,14 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev`. Run `npm test` for Rapier
 - Choose Orbit and drag to circle the building. Scroll or pinch to change distance. Walk returns to the selected location.
 - Without WebGL2, switch between the two floor plans.
 
+## Phase 3 lighting review
+
+Start at Poolside. Use the lighting selector above the scene to compare Noon, Dusk and Night. Check the soffit lights, pool edge, dock and sky. Compare the Glass bridge and Family loft for daylight and warm interior bounce. Walk keeps the view in focus. Orbit adds a subtle lens blur on desktop.
+
+The initial preset is Dusk. Additional HDR skies load on demand. Desktop uses an HDR compositor with GTAO, bloom, ACES output, SMAA and a reflected pool view. Touch-first devices and GPUs lacking float render targets use direct ACES output, baked occlusion and environment reflections. Profiles are fixed lighting studies. The seasonal clock belongs to Phase 8.
+
+After editing static geometry or src/lights.json run `npm run bake` before testing and rebuilding. The atlas stores visibility, one-bounce warm light and contact occlusion. Glass and moving doors are excluded from the bake. Keep the generated PNG with the matching geometry.
+
 ## Design v2 review
 
 1. From Poolside walk up the wide terrace steps at the east end. Approach the lounge corner. Both glazed runs slide apart and close when you move away.
@@ -18,4 +26,4 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev`. Run `npm test` for Rapier
 3. From Pavilion follow the boardwalk to the end of the dock. Check the shoreline boundary and return.
 4. Compare the built volumes to the plans and inspect Orbit on a phone and laptop.
 
-This is a scale and circulation study. The lounge, primary suite and gallery use proximity doors. Other openings are fixed. Rooms are unfurnished, and the water is static. The pool has a collision boundary. Final lighting, detailed materials, landscaping, appliances and automation belong to later phases. Automated movement tests exercise the physics directly. Browser rendering and device frame rates still need verification.
+This is a scale and circulation study. The lounge, primary suite and gallery use proximity doors. Other openings are fixed. Rooms are unfurnished, and the water is static. The pool has a collision boundary. Detailed materials, landscaping, appliances and automation belong to later phases. Automated movement tests exercise the physics directly. Browser rendering and device frame rates still need verification.
