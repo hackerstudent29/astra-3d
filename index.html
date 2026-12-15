@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Astra · Bayside Villa</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas aria-label="Interactive villa"></canvas>
+    <header>
+      <div>
+        <small>ASTRA &nbsp; / &nbsp; 3D</small>
+        <h1>Bayside Villa</h1>
+      </div>
+      <select aria-label="Jump to a location"></select>
+    </header>
+    <footer>
+      <div class="switch">
+        <button id="walk">Walk</button><button id="orbit">Orbit</button>
+      </div>
+      <p id="help"></p>
+      <button id="home" aria-label="Reset view" title="Reset view">↺</button>
+    </footer>
+    <div id="pad" aria-label="Move"><i></i></div>
+    <section id="loading" role="status">
+      Preparing villa<progress max="3" value="1"></progress>
+    </section>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

@@ -28,3 +28,13 @@ No media or dependencies have been imported. The reference photograph guides com
 Use [ambientCG](https://ambientcg.com/) and [Sketchfab CC0](https://sketchfab.com/tags/cc0) for further discovery. Search results alone do not establish licensing. Exact downloads for these open items remain unverified. No placeholder files are included.
 
 For each import record asset ID, original URL, exact download URL, author, license evidence, retrieval date, checksum, modifications, runtime path, compressed bytes and zone. For Poly Haven resolve file variants through https://api.polyhaven.com/files/{asset_id}. Preserve source records through mesh optimization and texture conversion. Mark placeholders with a replacement TODO and exact source before committing them. Record original shell geometry and generated lightmaps separately from third-party content.
+
+## Phase 2 inventory
+
+The shell, placeholder surface colors and procedural sky are original project work. The fallback uses the two original drawings in design/. No external models, photographs or texture packs ship in this build.
+
+| Runtime library | Source | License |
+|---|---|---|
+| Three.js | [three](https://github.com/mrdoob/three.js) | MIT |
+| Static geometry queries | [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) | MIT |
+| Character controller | [Rapier JS](https://github.com/dimforge/rapier.js) | Apache-2.0 |

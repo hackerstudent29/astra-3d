@@ -1,0 +1,144 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #20383e;
+  color: white;
+  font: 16px system-ui;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+canvas:active {
+  cursor: grabbing;
+}
+header,
+footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3vw;
+  pointer-events: none;
+  text-shadow: 0 1px 6px #0006;
+}
+header {
+  top: 0;
+  background: linear-gradient(#16242977, transparent);
+}
+footer {
+  bottom: 0;
+  background: linear-gradient(transparent, #071c2299);
+}
+small {
+  font-size: 12px;
+  letter-spacing: 3px;
+  font-weight: 600;
+}
+h1 {
+  margin: 4px 0;
+  font: normal clamp(24px, 3vw, 52px) Georgia;
+  letter-spacing: -0.04em;
+}
+button,
+select,
+.switch {
+  background: #122b30e6;
+  color: white;
+  pointer-events: auto;
+  border: 1px solid #ffffff55;
+  border-radius: 30px;
+  font: 500 15px system-ui;
+  padding: 13px 19px;
+  cursor: pointer;
+}
+.switch {
+  padding: 4px;
+  display: flex;
+}
+.switch button {
+  padding: 10px 22px;
+  border: 0;
+  background: none;
+}
+.switch button[aria-pressed="true"] {
+  background: #fff9ed;
+  color: #122b30;
+}
+#home {
+  font-size: 24px;
+  padding: 8px;
+  width: 51px;
+}
+#help {
+  margin: 0;
+  background: #142d32c9;
+  padding: 10px 18px;
+  border-radius: 24px;
+  font-size: 14px;
+}
+#pad {
+  display: none;
+  position: absolute;
+  bottom: 108px;
+  left: 32px;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  border: 1px solid #fff9;
+  background: #122b3066;
+  touch-action: none;
+}
+i {
+  display: block;
+  margin: 33px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fffd;
+  pointer-events: none;
+}
+section {
+  position: fixed;
+  inset: 0;
+  background: #18363a;
+  display: grid;
+  place-content: center;
+  gap: 16px;
+  text-align: center;
+}
+section img {
+  width: min(90vw, 1000px);
+  max-height: 65vh;
+  object-fit: contain;
+}
+section button {
+  margin: auto;
+}
+@media (pointer: coarse) {
+  body.walking #pad {
+    display: block;
+  }
+}
+@media (max-width: 760px) {
+  #help {
+    position: absolute;
+    bottom: 75px;
+    right: 12px;
+    font-size: 12px;
+  }
+  header,
+  footer {
+    padding: 16px;
+  }
+  select {
+    padding: 10px;
+    max-width: 44vw;
+  }
+}
