@@ -27,6 +27,12 @@ test("room landings, stair ascent and descent, entrance, pool edge and dock", as
       room + " " + JSON.stringify(p),
     );
   }
+  walker.jump(-1, 0, -4.25);
+  assert.ok(move(-0.04, 0, 100).x > -2.95, "coupe");
+  walker.jump(7.9, 0, 15.28);
+  assert.ok(move(-0.04, 0, 50).x > 6.9, "palm");
+  walker.jump(-9.4, 0, 9);
+  assert.ok(move(0.04, 0, 40).x < -8.8, "island");
   walker.jump(-2.4, 0, 3.6);
   const upper = move(0.04, 0, 300);
   assert.ok(upper.x > 3.4 && upper.y > 4, JSON.stringify(upper));

@@ -1,6 +1,6 @@
 # Astra 3D · Bayside Villa
 
-[Walk the Design v2 shell](https://astra-3d.quell-techno-4651.chatgpt.site/villa/) · [Plans](DESIGN-V2.md) · [Architecture](ARCHITECTURE.md) · [Sources](ASSETS.md)
+[Walk the villa](https://astra-3d.quell-techno-4651.chatgpt.site/villa/) · [Plans](DESIGN-V2.md) · [Architecture](ARCHITECTURE.md) · [Sources](ASSETS.md)
 
 Use Node 24 and npm. Run `npm ci`, then `npm run dev`. Run `npm test` for Rapier traversal checks and `npm run build` for type checking and a static build in dist. Serve that directory over HTTP with `npm run preview`. Preserve the trailing slash for subdirectory deployments.
 
@@ -10,6 +10,18 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev`. Run `npm test` for Rapier
 - Select a location to jump there. The reset button returns to the lawn.
 - Choose Orbit and drag to circle the building. Scroll or pinch to change distance. Walk returns to the selected location.
 - Without WebGL2, switch between the two floor plans.
+
+## Phase 5 review
+
+- Choose Motor court to see the clear-coated coupe. At Dusk the lamps, path markers and cabin windows illuminate.
+- Choose Yacht for the shoreline view, then Dock to inspect the hull. The vessel moves gently at anchor. The dock ends before the hull.
+- Tap the pool from Poolside. Compare the desktop reflection and mosaic shader with environment reflections on touch devices. The bay approximates cabin reflections with projected bands.
+- Choose Kitchen to inspect the charcoal tile, twin basins, ovens and ribbed island. Compare the suite and guest lighting, then approach the pleated curtains. Check the fan clearance and glazing.
+- Walk through the pavilion and along the dock. Check the routes around the kitchen stools, driveway and trunks.
+
+To regenerate the custom assets, create a temporary directory called work, run `blender -b -P tools/atelier.py -- work`, then run `gltfpack -i work/car.glb -o public/models/car.glb -km -cc -ce ext`. Repeat the compression command for boat and kitchen. The kitchen uses building coordinates with separate collision footprints. The vehicle and vessel use the placements in src/grounds.json.
+
+Known limits include simplified furnishings, static AC vents, non-boardable yacht and fixed car doors. Curtains move on approach. Manual controls and appliance interactions belong to Phase 6. Blender reviews of the three new original models use neutral lighting without browser shading. Browser appearance and frame rates remain unverified.
 
 ## Phase 4 interior review
 
@@ -38,4 +50,4 @@ After editing static geometry or src/lights.json run `npm run bake` before testi
 3. From Pavilion follow the boardwalk to the end of the dock. Check the shoreline boundary and return.
 4. Compare the built volumes to the plans and inspect Orbit on a phone and laptop.
 
-This is a scale and circulation study. The lounge, primary suite and gallery use proximity doors. Other openings are fixed. Water is static. The pool has a collision boundary. Landscaping, appliance controls and automation belong to later phases. Automated movement tests exercise the physics directly. Browser rendering and device frame rates still need verification.
+The lounge, primary suite and gallery use proximity doors. The pool has a collision boundary. Automated movement tests exercise the physics directly.

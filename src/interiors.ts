@@ -1,9 +1,10 @@
+import { garden } from "./garden";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
-import { rooms, type Item } from "./layout";
+import { rooms, outdoorItems, type Item } from "./layout";
 
 const base = import.meta.env.BASE_URL;
 const colors: Record<string, number> = {
@@ -19,6 +20,8 @@ const surfaces = [
   "rough_linen",
   "plank_flooring_02",
   "brushed_concrete",
+  "grass_ground",
+  "wood_floor_deck",
 ];
 
 // Project box and unwrapped furniture faces using their two dominant axes.
@@ -66,10 +69,10 @@ export async function finishesFor(renderer: T.WebGLRenderer) {
       };
     }),
   );
-  const [wood, marble, linen, oak, concrete] = maps;
-  return { wood, marble, linen, oak, concrete, textures };
+  const [wood, marble, linen, oak, concrete, grass, deck] = maps;
+  return { wood, marble, linen, oak, concrete, grass, deck, textures };
 }
-type Finishes = Awaited<ReturnType<typeof finishesFor>>;
+export type Finishes = Awaited<ReturnType<typeof finishesFor>>;
 
 export function furnish(
   scene: T.Scene,
@@ -196,9 +199,6 @@ export function furnish(
           );
         })
         .catch(console.error);
-    } else if (name === "@vent") {
-      block(width, h, depth, new T.MeshStandardMaterial({ color: 0xf2f1eb }));
-      block(width - 0.09, 0.043, depth + 0.012, trim, -0.064);
     } else if (name === "@hearth") {
       block(width, h, depth, trim);
       block(width - 0.14, 0.055, depth + 0.01, flame, -0.07);
@@ -229,10 +229,18 @@ export function furnish(
       );
     }
   }
+  let boat: T.Group | undefined;
+  let waterline = 0;
   async function place(
     [name, x, y, z, w, h, d, angle = 0, finish = ""]: Item,
     room: string,
   ) {
+    if (
+      name === "@clearance" ||
+      name === "@vent" ||
+      name.startsWith("lampRound")
+    )
+      return;
     const group = new T.Group();
     group.position.set(x, y + h / 2, z);
     group.rotation.y = T.MathUtils.degToRad(angle);
@@ -245,17 +253,94 @@ export function furnish(
       const scale = new T.Vector3(w, h, d).divide(size);
       object.position.sub(center);
       group.scale.copy(scale);
+      if (name === "kitchen") {
+        object.position.setScalar(0);
+        group.position.setScalar(0);
+        group.scale.setScalar(1);
+      }
       object.traverse((child) => {
         if (child instanceof T.Mesh) {
-          style(child, finish);
+          if (["car", "boat", "kitchen"].includes(name)) {
+            const m = child.material as T.MeshStandardMaterial;
+            if (m.name === "Argent")
+              child.material = new T.MeshPhysicalMaterial({
+                color: 0xd6dce4,
+                roughness: 0.19,
+                metalness: 0.78,
+                clearcoat: 1,
+                clearcoatRoughness: 0.065,
+              });
+            if (m.name === "Glow" || (m.name === "Ruby" && name === "car")) {
+              m.emissive.setHex(
+                m.name === "Ruby"
+                  ? 0xff1510
+                  : name === "car"
+                    ? 0xe1f4ff
+                    : 0xffbc76,
+              );
+              lamps.add(m);
+            }
+            if (m.name === "Nero" || m.name === "Teak") {
+              // Recover the metre scale from the Meshopt node before UV projection.
+              project(
+                child.geometry,
+                0.57 * child.getWorldScale(new T.Vector3()).x,
+              );
+              Object.assign(
+                m,
+                m.name === "Nero" ? finishes.marble : finishes.deck,
+              );
+              m.roughness = 0.43;
+            }
+          } else style(child, finish);
           child.castShadow = true;
           child.receiveShadow = true;
         }
       });
       group.add(object);
     }
+    if (name === "car") {
+      const shadow = new T.Mesh(
+        new T.PlaneGeometry(2.85, 5.68),
+        new T.MeshBasicMaterial({
+          color: 0x070605,
+          transparent: true,
+          depthWrite: false,
+        }),
+      );
+      shadow.material.onBeforeCompile = (shader) => {
+        shader.vertexShader =
+          "varying vec2 contact;\n" +
+          shader.vertexShader.replace(
+            "#include <begin_vertex>",
+            "#include <begin_vertex>\ncontact=uv*2.-1.;",
+          );
+        shader.fragmentShader =
+          "varying vec2 contact;\n" +
+          shader.fragmentShader.replace(
+            "#include <opaque_fragment>",
+            `
+        vec2 edge=abs(contact);
+        diffuseColor.a=.71*(1.-smoothstep(.46,1.,length(pow(edge,vec2(3.)))));
+        #include <opaque_fragment>`,
+          );
+      };
+      shadow.position.set(x, 0.004, z);
+      shadow.rotation.x = -Math.PI / 2;
+      scene.add(shadow);
+    }
+    if (name === "boat") {
+      boat = group;
+      waterline = group.position.y;
+    }
     scene.add(group);
   }
+  const updateGarden = garden(scene, renderer, model, level);
+  void Promise.all(outdoorItems.map((item) => place(item, "Exterior")))
+    .then(() => {
+      renderer.shadowMap.needsUpdate = true;
+    })
+    .catch(console.error);
   const pending = new Set(Object.keys(rooms));
   let busy = false;
   const cameraPosition = new T.Vector3();
@@ -290,6 +375,13 @@ export function furnish(
   const last = new T.Vector3(Infinity, 0, 0);
   return (camera: T.Camera) => {
     cameraPosition.copy(camera.position);
+    updateGarden(cameraPosition);
+    if (boat) {
+      const time = performance.now() * 0.001;
+      boat.position.y = waterline + 0.033 * Math.sin(time * 1.6);
+      boat.rotation.z = 0.003 * Math.sin(time * 1.43);
+      boat.rotation.x = 0.007 * Math.sin(time * 1.6 + 0.82);
+    }
     if (!busy && pending.size && last.distanceTo(cameraPosition) > 0.5) {
       last.copy(cameraPosition);
       void load();

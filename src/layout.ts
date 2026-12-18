@@ -1,3 +1,4 @@
+import grounds from "./grounds.json";
 import data from "./interiors.json";
 
 export type Item = [
@@ -15,7 +16,15 @@ export const rooms = data as unknown as Record<
   string,
   { camera: number[]; items: Item[] }
 >;
-export const furnishings = Object.values(rooms).flatMap((r) => r.items);
+export const outdoorItems = [
+  ...grounds.furniture,
+  grounds.vehicle,
+  grounds.yacht,
+] as Item[];
+export const furnishings = [
+  ...Object.values(rooms).flatMap((r) => r.items),
+  ...outdoorItems,
+];
 
 export function footprint([name, x, y, z, w, h, d, angle = 0]: Item) {
   if (

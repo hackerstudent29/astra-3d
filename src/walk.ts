@@ -1,3 +1,4 @@
+import grounds from "./grounds.json";
 import { footprint, furnishings } from "./layout";
 import R from "@dimforge/rapier3d-compat";
 import { sliders, doorTargets } from "./sliders";
@@ -29,6 +30,15 @@ export async function buildWalker() {
       R.ColliderDesc.cuboid(w / 2, h / 2, d / 2)
         .setTranslation(x, y, z)
         .setRotation(new Quaternion().setFromEuler(new Euler(0, angle, 0))),
+    );
+  }
+  for (const [x, y, z, height] of grounds.palms) {
+    world.createCollider(
+      R.ColliderDesc.cylinder(height * 0.36, 0.2).setTranslation(
+        x,
+        y + height * 0.36,
+        z,
+      ),
     );
   }
   const doors = sliders.map(({ origin, size }) => {

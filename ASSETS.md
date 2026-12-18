@@ -122,3 +122,26 @@ The staged Kenney Furniture Pack 1.0 Exclusive supplied OBJ meshes for cabinetry
 | public/basis/LICENSE.txt | [Basis Universal](https://github.com/mrdoob/three.js/tree/r180/examples/jsm/libs/basis) | Apache-2.0 | 11358 | `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30` |
 | public/basis/basis_transcoder.js | [Basis Universal](https://github.com/mrdoob/three.js/tree/r180/examples/jsm/libs/basis) | Apache-2.0 | 57529 | `8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1` |
 | public/basis/basis_transcoder.wasm | [Basis Universal](https://github.com/mrdoob/three.js/tree/r180/examples/jsm/libs/basis) | Apache-2.0 | 527333 | `6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a` |
+
+## Phase 5 · Grounds and custom fittings
+
+Blender 4.3 generated the original coupe, yacht and kitchen from tools/atelier.py. Meshopt compression preserves named finishes for runtime shading. The yacht is an exterior model. The car is an original coupe without branding. The kitchen includes fixtures and cookware. The curtains, lighting, fans and vents in src/millwork.ts use project geometry with the Phase 4 finishes.
+
+Plant meshes and ground maps use [Poly Haven CC0](https://polyhaven.com/license). The palm uses the OBJ and TGA maps from the [Nobiax archive](https://opengameart.org/sites/default/files/palm_tree_v2.7z). Kenney loungeChairRelax comes from the same CC0 Furniture Pack as Phase 4. All imported plant textures use KTX2.
+
+| File | Source | License | Bytes | SHA-256 |
+|---|---|---|---:|---|
+| public/finishes/grass_ground-Diffuse.ktx2 | [Grass Ground](https://polyhaven.com/a/grass_ground) · Charlotte Baglioni | CC0 | 54211 | `4b89c865c295906b22e469cfbc3a5bb6702107431564ac24a4b2d28366cf0a94` |
+| public/finishes/grass_ground-arm.ktx2 | [Grass Ground](https://polyhaven.com/a/grass_ground) · Charlotte Baglioni | CC0 | 48539 | `50132402c008de4de0582cd0dfc7f3c557918a11f8eafaf90805f351c010527e` |
+| public/finishes/grass_ground-nor_gl.ktx2 | [Grass Ground](https://polyhaven.com/a/grass_ground) · Charlotte Baglioni | CC0 | 55507 | `fde2e2313dc46d12d47e136623464c8f350543c052780b7ad27ad03f3f58b888` |
+| public/finishes/wood_floor_deck-Diffuse.ktx2 | [Wood Floor Deck](https://polyhaven.com/a/wood_floor_deck) · Dimitrios Savva | CC0 | 59324 | `6d48b790bfa1b3c7aa32b087631ac7284c168a2fe2449530ed5bc441f1611c5a` |
+| public/finishes/wood_floor_deck-arm.ktx2 | [Wood Floor Deck](https://polyhaven.com/a/wood_floor_deck) · Dimitrios Savva | CC0 | 42286 | `e99dfb7907f49f2a7eb9882ce5f2fc3353c262af7879f8b7b55ccb08498c89a7` |
+| public/finishes/wood_floor_deck-nor_gl.ktx2 | [Wood Floor Deck](https://polyhaven.com/a/wood_floor_deck) · Dimitrios Savva | CC0 | 30921 | `ed520c7f36f09ceed8d153aa3214580df7b85abbac379f960a3a853627cb0382` |
+| public/models/boat.glb | [Original Blender source](tools/atelier.py) | Project original | 242632 | `c190e732edcbedd089c6bee205088553d0a84c5da8a60b3d990b2d3b97a188dd` |
+| public/models/car.glb | [Original Blender source](tools/atelier.py) | Project original | 378564 | `9bc96d3307c70e35de964d5a197e330bf0718c4ddef8a9985ad3ff15747c653b` |
+| public/models/fern_02.glb | [Fern 02](https://polyhaven.com/a/fern_02) · Rob Tuytel, Rico Cilliers | CC0 | 113308 | `3e13530596a06bc59f500afd2e060c2991f2e6b9db40cfeec1e9afac89b8fa1b` |
+| public/models/grass_bermuda_01.glb | [Grass Bermuda 01](https://polyhaven.com/a/grass_bermuda_01) · Rico Cilliers | CC0 | 130204 | `06836c8c494665532c468429df8172c90981ed508c1636a216190ab8195a1399` |
+| public/models/kitchen.glb | [Original Blender source](tools/atelier.py) | Project original | 306224 | `cbc23b5113f9c625a6fdad540cc090ef70fc1d0b688bf9dd66ad1f0f5f3bf50b` |
+| public/models/loungeChairRelax.glb | [Kenney](https://kenney.nl/) · Furniture Pack 1.0 | CC0 | 4532 | `6a3b3f59784b0fe18f9baf922313d5d3d43a66c82789a2fdfcd541386579190d` |
+| public/models/palm.glb | [Nobiax · Palm Tree v2](https://opengameart.org/content/palm-tree-v2) | CC0 | 378036 | `6050fad085550b12ac3279fbb01731dc57443054c93baf9f606e0aa5b5e9ec87` |
+| public/models/wild_rooibos_bush.glb | [Wild Rooibos Bush](https://polyhaven.com/a/wild_rooibos_bush) · James Ray Cock, Jenelle van Heerden | CC0 | 272688 | `e91abf85545583f30dba936bddf0d91fd3b8ebfec353ec70e9a88814a32ff7d1` |
